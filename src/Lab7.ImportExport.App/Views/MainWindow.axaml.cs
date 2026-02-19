@@ -1,7 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using System.Threading.Tasks;
-using System.Linq;
 
 namespace Lab7.ImportExport.App.Views;
 
