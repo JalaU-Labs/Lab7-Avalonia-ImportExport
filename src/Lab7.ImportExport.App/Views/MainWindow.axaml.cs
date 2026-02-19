@@ -30,7 +30,7 @@ public partial class MainWindow : Window
         {
             Title = "Export Data As...",
             DefaultExtension = ".txt",
-            FileTypeFilter = new[] { FilePickerFileTypes.TextPlain }
+            FileTypeChoices = new[] { FilePickerFileTypes.TextPlain }
         });
 
         return file?.Path.LocalPath;

@@ -28,8 +28,8 @@ public class MainWindowViewModel : ViewModelBase
 
     public MainWindowViewModel()
     {
-        ImportCommand = ReactiveCommand.CreateFromTask(ImportAction);
-        ExportCommand = ReactiveCommand.CreateFromTask(ExportAction);
+        ImportCommand = ReactiveCommand.CreateFromTask(ImportAction, outputScheduler: RxApp.MainThreadScheduler);
+        ExportCommand = ReactiveCommand.CreateFromTask(ExportAction, outputScheduler: RxApp.MainThreadScheduler);
     }
 
     private async Task ImportAction()
@@ -41,8 +41,11 @@ public class MainWindowViewModel : ViewModelBase
             if (!string.IsNullOrEmpty(path))
             {
                 var newItems = _importService.ImportFromText(path);
-                Items.Clear();
-                foreach (var item in newItems) Items.Add(item);
+            
+                await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => {
+                    Items.Clear();
+                    foreach (var item in newItems) Items.Add(item);
+                });
             }
         }
     }
