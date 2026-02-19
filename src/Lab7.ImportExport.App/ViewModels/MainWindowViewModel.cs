@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using System.Windows.Input;
 using Lab7.ImportExport.App.Services;
 using ReactiveUI;
+using Avalonia.Threading;
 
 namespace Lab7.ImportExport.App.ViewModels;
 
@@ -28,38 +29,42 @@ public class MainWindowViewModel : ViewModelBase
 
     public MainWindowViewModel()
     {
-        ImportCommand = ReactiveCommand.CreateFromTask(ImportAction, outputScheduler: RxApp.MainThreadScheduler);
-        ExportCommand = ReactiveCommand.CreateFromTask(ExportAction, outputScheduler: RxApp.MainThreadScheduler);
+        ImportCommand = ReactiveCommand.CreateFromTask(ImportAction);
+        ExportCommand = ReactiveCommand.CreateFromTask(ExportAction);
     }
 
     private async Task ImportAction()
     {
-        if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop 
-            && desktop.MainWindow is Views.MainWindow window)
+        await Dispatcher.UIThread.InvokeAsync(async () =>
         {
-            var path = await window.OpenFilePickerAsync();
-            if (!string.IsNullOrEmpty(path))
+            if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop 
+                && desktop.MainWindow is Views.MainWindow window)
             {
-                var newItems = _importService.ImportFromText(path);
-            
-                await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => {
+                var path = await window.OpenFilePickerAsync();
+                if (!string.IsNullOrEmpty(path))
+                {
+                    var newItems = await Task.Run(() => _importService.ImportFromText(path));
+                    
                     Items.Clear();
                     foreach (var item in newItems) Items.Add(item);
-                });
+                }
             }
-        }
+        });
     }
 
     private async Task ExportAction()
     {
-        if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop 
-            && desktop.MainWindow is Views.MainWindow window)
+        await Dispatcher.UIThread.InvokeAsync(async () =>
         {
-            var path = await window.SaveFilePickerAsync();
-            if (!string.IsNullOrEmpty(path))
+            if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop 
+                && desktop.MainWindow is Views.MainWindow window)
             {
-                _exportService.ExportToText(path, Items);
+                var path = await window.SaveFilePickerAsync();
+                if (!string.IsNullOrEmpty(path))
+                {
+                    await Task.Run(() => _exportService.ExportToText(path, Items));
+                }
             }
-        }
+        });
     }
 }
