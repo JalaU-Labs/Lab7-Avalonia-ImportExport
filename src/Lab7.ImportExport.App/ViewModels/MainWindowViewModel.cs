@@ -2,7 +2,7 @@
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Lab7.ImportExport.App.Services;
-using ReactiveUI;
+using CommunityToolkit.Mvvm.Input;
 using Avalonia.Threading;
 
 namespace Lab7.ImportExport.App.ViewModels;
@@ -21,7 +21,8 @@ public class MainWindowViewModel : ViewModelBase
     public string? SelectedItem
     {
         get => _selectedItem;
-        set => this.RaiseAndSetIfChanged(ref _selectedItem, value);
+        // Use SetProperty from CommunityToolkit
+        set => SetProperty(ref _selectedItem, value);
     }
 
     public ICommand ImportCommand { get; }
@@ -29,12 +30,14 @@ public class MainWindowViewModel : ViewModelBase
 
     public MainWindowViewModel()
     {
-        ImportCommand = ReactiveCommand.CreateFromTask(ImportAction);
-        ExportCommand = ReactiveCommand.CreateFromTask(ExportAction);
+        // RelayCommand is more thread-safe for Avalonia UI in .NET 10
+        ImportCommand = new AsyncRelayCommand(ImportAction);
+        ExportCommand = new AsyncRelayCommand(ExportAction);
     }
 
     private async Task ImportAction()
     {
+        // Ensure UI interactions happen on the UI Thread
         await Dispatcher.UIThread.InvokeAsync(async () =>
         {
             if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop 
@@ -43,6 +46,7 @@ public class MainWindowViewModel : ViewModelBase
                 var path = await window.OpenFilePickerAsync();
                 if (!string.IsNullOrEmpty(path))
                 {
+                    // Run file I/O in a background thread to keep UI responsive
                     var newItems = await Task.Run(() => _importService.ImportFromText(path));
                     
                     Items.Clear();
@@ -62,6 +66,7 @@ public class MainWindowViewModel : ViewModelBase
                 var path = await window.SaveFilePickerAsync();
                 if (!string.IsNullOrEmpty(path))
                 {
+                    // Run disk writing in background
                     await Task.Run(() => _exportService.ExportToText(path, Items));
                 }
             }

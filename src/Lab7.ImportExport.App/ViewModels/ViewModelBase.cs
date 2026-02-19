@@ -1,7 +1,8 @@
-﻿using ReactiveUI;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Lab7.ImportExport.App.ViewModels;
 
-public class ViewModelBase : ReactiveObject
+// Inherit from ObservableObject to use CommunityToolkit features
+public class ViewModelBase : ObservableObject
 {
 }
