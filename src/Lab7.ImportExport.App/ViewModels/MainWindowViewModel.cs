@@ -34,19 +34,29 @@ public class MainWindowViewModel : ViewModelBase
 
     private async Task ImportAction()
     {
-        // Path would normally come from a FilePicker (Simplified for lab)
-        string defaultPath = "data_import.txt";
-        if (System.IO.File.Exists(defaultPath))
+        if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop 
+            && desktop.MainWindow is Views.MainWindow window)
         {
-            var newItems = _importService.ImportFromText(defaultPath);
-            Items.Clear();
-            foreach (var item in newItems) Items.Add(item);
+            var path = await window.OpenFilePickerAsync();
+            if (!string.IsNullOrEmpty(path))
+            {
+                var newItems = _importService.ImportFromText(path);
+                Items.Clear();
+                foreach (var item in newItems) Items.Add(item);
+            }
         }
     }
 
     private async Task ExportAction()
     {
-        string defaultPath = "data_export.txt";
-        _exportService.ExportToText(defaultPath, Items);
+        if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop 
+            && desktop.MainWindow is Views.MainWindow window)
+        {
+            var path = await window.SaveFilePickerAsync();
+            if (!string.IsNullOrEmpty(path))
+            {
+                _exportService.ExportToText(path, Items);
+            }
+        }
     }
 }
