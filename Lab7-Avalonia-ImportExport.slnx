@@ -2,4 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/Lab7.ImportExport.App/Lab7.ImportExport.App.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Lab7.ImportExport.Tests/Lab7.ImportExport.Tests.csproj" />
+  </Folder>
 </Solution>
